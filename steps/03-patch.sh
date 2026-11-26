@@ -26,6 +26,30 @@ case "$BUILD_TYPE" in
 esac
 
 apply_patch "$PATCHES/public_headers.patch"
+# PdfReader: content stream writer fixes (Type3 fonts, colors, shadings,
+# Tc/Tw, subset fonts sharing a name, inline images)
+apply_patch "$PATCHES/pdfeditor/content_generator.patch"
+# PdfReader: FPDF_Begin/EndContentGeneration (shared resources found once per
+# batch instead of once per page)
+apply_patch "$PATCHES/pdfeditor/batch_generation.patch"
+# PdfReader: CPDFSDK_Widget::SetTopVisibleIndex stores /TI (list box shows the
+# selected item)
+apply_patch "$PATCHES/pdfeditor/listbox_top_index.patch"
+# PdfReader: layers (optional content groups): list, show / hide, copy a
+# layer's marks onto new objects
+apply_patch "$PATCHES/pdfeditor/layers.patch"
+# PdfReader: incremental updates of xref stream files write /Type /XRef
+apply_patch "$PATCHES/pdfeditor/xref_stream_type.patch"
+# PdfReader: character codes and positions of text objects (exact redaction)
+apply_patch "$PATCHES/pdfeditor/text_chars.patch"
+# PdfReader: consecutive text objects with the same graphics state share one
+# BT ... ET block when content is regenerated (rewritten pages stay small)
+apply_patch "$PATCHES/pdfeditor/compact_text.patch"
+# PdfReader: FPDFAnnot_SetLinkedAnnot (replies: /IRT to another annotation)
+apply_patch "$PATCHES/pdfeditor/annot_link.patch"
+# PdfReader: parser recursion depth counter per thread (a shared counter raced
+# by two threads could block parsing of every document until restart)
+apply_patch "$PATCHES/pdfeditor/parser_depth_thread_local.patch"
 apply_patch "$PATCHES/clang_rt.patch" build
 
 [ "$ENABLE_V8" == "true" ] && apply_patch "$PATCHES/v8/pdfium.patch"

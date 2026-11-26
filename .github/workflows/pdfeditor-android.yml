@@ -1,0 +1,27 @@
+name: PdfEditor Android
+
+# Builds PDFium 160.0.8179 (chromium/8179) for Android arm64 and armv7 with the
+# patches in patches/pdfeditor. Artifacts: pdfium-android-arm64, pdfium-android-arm.
+on:
+  push:
+    branches: [pdfeditor-8179]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  android:
+    name: Android ${{ matrix.cpu }}
+    strategy:
+      fail-fast: false
+      matrix:
+        cpu: [arm64, arm]
+    permissions:
+      contents: read
+      actions: write
+    uses: ./.github/workflows/build.yml
+    with:
+      branch: chromium/8179
+      version: 160.0.8179.0
+      target_os: android
+      target_cpu: ${{ matrix.cpu }}
